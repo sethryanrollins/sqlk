@@ -1,32 +1,40 @@
-# SQLK - Interactive SQL Query Tool
+# sqlk
 
-![Alt text](./assets/sqlk-home-screen.png "SQLk Home Screen")
+> A terminal-based SQL query tool with vim-like navigation, interactive table browsing, and Matrix-style loading animations.
 
-[![Rust Report Card](https://rust-reportcard.xuri.me/badge/github.com/sethrollinsbah/sqlk)](https://rust-reportcard.xuri.me/report/github.com/sethrollinsbah/sqlk) [![Crates.io](https://img.shields.io/crates/v/sqlk.svg)](https://crates.io/crates/sqlk)
+![Home Screen](./assets/sqlk-home-screen.png)
 
-A terminal-based SQL query execution and visualization tool with vim-like
-navigation and Matrix-style loading animations.
+[![Crates.io](https://img.shields.io/crates/v/sqlk.svg)](https://crates.io/crates/sqlk)
+[![Rust Report Card](https://rust-reportcard.xuri.me/badge/github.com/sethrollinsbah/sqlk)](https://rust-reportcard.xuri.me/report/github.com/sethrollinsbah/sqlk)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+
+---
 
 ## Features
 
-- **Interactive SQL Query Execution**: Execute SQL queries from files within
-cursor-based selection
-- **Database Support**: Currently supports PostgreSQL (MySQL and SQLite support planned)
-- **Table Visualization**: Browse query results in an interactive table viewer
-- **Foreign Key Navigation**: Automatic foreign key detection and lookup
-- **Vim-like Navigation**: Familiar keybindings for file and table navigation
-- **Matrix Animation**: Optional loading animation while connecting to database
-- **Clipboard Integration**: Copy rows and cells to system clipboard
-- **Search Functionality**: Search within query results
-- **Query Block Parsing**: Automatically detect and execute SQL query blocks in files
+- **SQL file browsing** — open `.sql` files, navigate query blocks, and execute with a keypress
+- **Interactive table viewer** — scroll, search, and explore results without leaving the terminal
+- **Foreign key navigation** — auto-detects FK relationships; press `F` to follow a value to its related table
+- **Charts** — visualize numeric columns directly in the TUI
+- **Clipboard support** — yank rows (`yy`) or cells (`yiw`) to your system clipboard
+- **Matrix animation** — animated loading screen while connecting (optional)
+- **Vim keybindings** — `h/j/k/l`, `yy`, `yiw`, `/` search, and more
+
+---
+
+## Screenshots
+
+| Query file view | Table viewer |
+|---|---|
+| ![Query view](./assets/sqlk-query-viwe.png) | ![Table view](./assets/sqlk-table-view.png) |
+
+| Search mode | Cell info |
+|---|---|
+| ![Search](./assets/sqlk-search-mode.png) | ![Cell info](./assets/sqlk-table-cell-info.png) |
+
+---
 
 ## Installation
-
-### Prerequisites
-
-- Rust 1.70 or higher
-- PostgreSQL client libraries
-- A terminal with Unicode support
 
 ### Homebrew
 
@@ -35,66 +43,118 @@ brew tap sethrollinsbah/sqlk
 brew install sqlk
 ```
 
-The binary will be available at `sqlk`.
-
 ### Cargo
 
 ```bash
 cargo install sqlk
 ```
 
-The binary will be available at `sqlk`.
-
-### Build from Source
+### Build from source
 
 ```bash
-git clone https://github.com/SethRollinsBah/SQLk.git
+git clone https://github.com/sethrollinsbah/sqlk
 cd sqlk
 cargo build --release
+./target/release/sqlk --help
 ```
 
-The binary will be available at `target/release/sqlk`.
+**Prerequisites:** Rust 1.70+, a terminal with Unicode support.
 
-## Plugin
+---
 
-### Neovim
+## Quick Start
 
-Visit [sqlk.nvim](https://github.com/sethrollinsbah/sqlk.nvim) for installation.
-
-## Usage
-
-### Basic Usage
+**1. Add a `.env` file with your database URL:**
 
 ```bash
-# Execute with a SQL file
+DATABASE_URL="postgresql://username:password@localhost:5432/mydb"
+```
+
+**2. Run sqlk against a SQL file:**
+
+```bash
+sqlk --file queries.sql
+```
+
+Navigate to a query block and press `e` to execute it. Results open in the table viewer.
+
+---
+
+## CLI Reference
+
+```
+sqlk [OPTIONS]
+
+Options:
+  -f, --file <FILE>              SQL file to open
+  -e, --env <FILE>               Path to .env file [default: .env]
+  -q, --query <QUERY>            Execute a SQL query directly
+      --no-matrix                Skip the Matrix loading animation
+  -t, --toast-level <LEVEL>      Notification level: DEBUG | INFO | WARN | ERROR [default: INFO]
+  -h, --help                     Print help
+  -V, --version                  Print version
+```
+
+**Examples:**
+
+```bash
+# Open a SQL file
 sqlk --file queries.sql
 
-# Use a custom .env file
-sqlk --env .env.development --file queries.sql
+# Use a specific env file
+sqlk --env .env.staging --file queries.sql
 
-# Execute a specific query
+# Run a one-off query
 sqlk --query "SELECT * FROM users LIMIT 10"
 
-# Combine file and environment
-sqlk --env .env.production --file analytics.sql
+# Skip the loading animation
+sqlk --no-matrix --file queries.sql
 ```
 
-### Environment Setup
+---
 
-Create a `.env` file in your project directory:
+## Keybindings
 
-```bash
-DATABASE_URL="postgresql://username:password@localhost:5432/database_name"
-```
+### File View
 
-### Configuration
+| Key | Action |
+|-----|--------|
+| `j` / `k` | Move down / up |
+| `PageDown` / `PageUp` | Page navigation |
+| `Home` / `End` | Jump to start / end |
+| `e` | Execute query at cursor |
+| `?` | Help |
+| `q` / `Esc` | Quit |
 
-SQLK uses a configuration file located at:
+### Table Viewer
 
-- **Linux/macOS**: `~/.config/sqlk/.sqlk.toml`
-- **Windows**: `%APPDATA%\sqlk\.sqlk.toml`
+| Key | Action |
+|-----|--------|
+| `h/j/k/l` or arrow keys | Navigate cells |
+| `yy` | Copy entire row to clipboard |
+| `yiw` | Copy current cell to clipboard |
+| `/` | Search results |
+| `F` | Follow foreign key |
+| `c` | Toggle chart view |
+| `K` | Cell info (type, FK relationships) |
+| `?` | Help |
+| `q` / `Esc` | Back to file view |
 
-Example configuration:
+### Search
+
+| Key | Action |
+|-----|--------|
+| `Enter` | Execute search |
+| `Esc` | Cancel |
+| `Backspace` | Delete character |
+
+---
+
+## Configuration
+
+Config file location:
+- **Linux / macOS:** `~/.config/sqlk/.sqlk.toml`
+- **Windows:** `%APPDATA%\sqlk\.sqlk.toml`
 
 ```toml
 env_file = ".env"
@@ -115,72 +175,37 @@ product_id = "products.id"
 
 [database]
 url = "postgresql://localhost:5432/mydb"
-db_type = "PostgreSQL" # optional, SQLk finds database from string
 ```
 
-## Keybindings
+### Manual foreign key mapping
 
-### File View Mode
+If sqlk doesn't auto-detect a relationship, add it manually:
 
-| Key | Action |
-|-----|--------|
-| `j/k` or `↓/↑` | Navigate lines |
-| `PageUp/PageDown` | Page navigation |
-| `Home/End` | Jump to start/end |
-| `e` | Execute query at cursor |
-| `?` | Show help |
-| `q` or `Esc` | Quit |
+```toml
+[foreign_keys.manual_mapping]
+author_id = "authors.id"
+org_id    = "organizations.id"
+```
 
-### Table Viewer Mode
-
-| Key | Action |
-|-----|--------|
-| `h/j/k/l` or Arrow keys | Navigate cells |
-| `yy` | Copy entire row |
-| `yiw` | Copy current cell |
-| `/` | Search in results |
-| `F` | Foreign key lookup |
-| `c` | Chart mode |
-| `K` | Show cell info |
-| `?` | Show help |
-| `q` or `Esc` | Back to file view |
-
-### Search Mode
-
-| Key | Action |
-|-----|--------|
-| `Enter` | Execute search |
-| `Esc` | Cancel search |
-| `Backspace` | Delete character |
+---
 
 ## SQL File Format
 
-SQLK can parse and execute SQL query blocks from files. Queries can be separated
-by:
-
-- Empty lines
-- SQL comments (`--` or `/* */`)
-- Semicolons
-
-Example file:
+sqlk parses query blocks separated by blank lines, comments, or semicolons:
 
 ```sql
--- User analytics query
-SELECT 
-    u.id,
-    u.email,
-    COUNT(o.id) as order_count
-FROM users u
-LEFT JOIN orders o ON u.id = o.user_id
-GROUP BY u.id, u.email
-ORDER BY order_count DESC
-LIMIT 20;
+-- List active users
+SELECT id, email, created_at
+FROM users
+WHERE active = true
+ORDER BY created_at DESC
+LIMIT 50;
 
--- Product performance
-SELECT 
+-- Revenue by product (last 30 days)
+SELECT
     p.name,
-    SUM(oi.quantity) as total_sold,
-    SUM(oi.price * oi.quantity) as revenue
+    SUM(oi.quantity)          AS units_sold,
+    SUM(oi.price * oi.quantity) AS revenue
 FROM products p
 JOIN order_items oi ON p.id = oi.product_id
 WHERE oi.created_at > NOW() - INTERVAL '30 days'
@@ -188,148 +213,55 @@ GROUP BY p.id, p.name
 ORDER BY revenue DESC;
 ```
 
-## Foreign Key Navigation
+Navigate between blocks in the file view and press `e` to run any one of them.
 
-SQLK automatically detects foreign key relationships in PostgreSQL databases.
-When viewing query results:
-
-1. Navigate to a cell containing a foreign key value
-2. Press `F` to lookup related records
-3. Use `K` to view detailed cell information including foreign key relationships
-
-### Manual Foreign Key Mapping
-
-You can define custom foreign key relationships in your config:
-
-```toml
-[foreign_keys.manual_mapping]
-user_id = "users.id"
-customer_id = "customers.id"
-order_id = "orders.id"
-```
+---
 
 ## Database Support
 
-### PostgreSQL
+| Database   | Status |
+|------------|--------|
+| PostgreSQL | Full support |
+| MySQL      | Planned |
+| SQLite     | Planned |
 
-- Full support for all PostgreSQL data types
-- Automatic foreign key detection
-- Connection pooling
-- SSL support
+---
 
-### Planned Database Support
+## Neovim Plugin
 
-- MySQL
-- SQLite
-- Microsoft SQL Server
+Use sqlk from inside Neovim via [sqlk.nvim](https://github.com/sethrollinsbah/sqlk.nvim).
 
-## Development
+---
 
-### Project Structure
-
-```
-src/
-├── main.rs              # Application entry point
-├── app/                 # Main application logic
-│   ├── mod.rs
-│   ├── state.rs         # Application state management
-│   ├── events.rs        # Event loop and updates
-│   ├── modes.rs         # Mode-specific handlers
-│   └── input.rs         # Input processing
-├── database/            # Database abstraction layer
-│   ├── mod.rs
-│   ├── manager.rs       # Database manager trait
-│   └── postgres/        # PostgreSQL implementation
-├── config/              # Configuration management
-│   ├── mod.rs
-│   ├── types.rs         # Config structures
-│   ├── loader.rs        # File loading
-│   └── parser.rs        # URL parsing
-├── ui/                  # User interface
-├── table_viewer/        # Table display logic
-└── matrix/              # Matrix animation
-```
-
-### Building
+## Contributing
 
 ```bash
-# Development build
-cargo build
-
-# Release build
-cargo build --release
-
 # Run tests
 cargo test
 
-# Run with logging
+# Development build with logging
 RUST_LOG=debug cargo run -- --file test.sql
 ```
 
-### Contributing
-
-1. Fork the repository
+1. Fork the repo
 2. Create a feature branch
-3. Make your changes
-4. Add tests for new functionality
-5. Ensure all tests pass
-6. Submit a pull request
+3. Add tests for new functionality
+4. Open a pull request
 
-## Dependencies
-
-- `sqlx` - Async SQL toolkit
-- `tokio` - Async runtime
-- `ratatui` - Terminal UI framework
-- `crossterm` - Cross-platform terminal manipulation
-- `anyhow` - Error handling
-- `serde` - Serialization
-- `toml` - Configuration file format
-- `clap` - Command line argument parsing
-
-## License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
+---
 
 ## Troubleshooting
 
-### Connection Issues
+**`No DATABASE_URL found`** — make sure `.env` exists and contains a valid `DATABASE_URL`.
 
-#### Error: "No DATABASE_URL found"
+**`relative URL without a base`** — your `DATABASE_URL` must start with `postgresql://`. Remove any surrounding quotes in the `.env` file.
 
-- Ensure your `.env` file contains a valid `DATABASE_URL`
-- Check that the `.env` file is in the correct location
-- Verify the database URL format
+**Matrix animation not rendering** — ensure your terminal supports Unicode, or disable it with `--no-matrix` or `matrix.enabled = false` in config.
 
-#### Error: "relative URL without a base"
+**Table display looks broken** — check that your terminal font includes box-drawing characters and that color support is enabled.
 
-- Check your DATABASE_URL format - it should start with `postgresql://`
-- Remove any extra quotes around the URL in your `.env` file
+---
 
-### Performance Issues
+## License
 
-#### Slow query execution
-
-- Use `LIMIT` clauses for large result sets
-- Check database indexes for query optimization
-- Consider connection pooling settings
-
-### Display Issues
-
-#### Matrix animation not working
-
-- Ensure your terminal supports Unicode characters
-- Try disabling the matrix animation in config: `matrix.enabled = false`
-
-#### Table display problems
-
-- Verify terminal size and font settings
-- Try a smaller result set
-- Check terminal color support
-
-## Support
-
-For issues, questions, or contributions:
-
-- Open an issue on GitHub
-- Check existing documentation
-- Review the troubleshooting section above
+MIT — see [LICENSE](./LICENSE).
